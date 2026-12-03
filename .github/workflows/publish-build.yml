@@ -1,0 +1,31 @@
+name: Publish TECHOROV build
+on: workflow_dispatch
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: techorov-pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Extract static site
+        run: |
+          unzip -tq techorov-release.zip
+          unzip -q techorov-release.zip -d published
+          test -s published/index.html
+          test -s published/en/privacy/index.html
+          test -s published/ru/legal/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: published
+      - uses: actions/deploy-pages@v4
+        id: pages
